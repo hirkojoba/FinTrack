@@ -8,10 +8,13 @@ https://fintrack-production-998b.up.railway.app/
 
 ## Tech Stack
 
-**Backend:** Ruby on Rails, PostgreSQL
-**Frontend:** JavaScript, Chart.js
-**ML:** Python with scikit-learn
-**Auth:** Devise
+- **Languages:** Ruby, JavaScript, Python  
+- **Frontend:** Chart.js  
+- **Backend:** Ruby on Rails (MVC), ActiveRecord  
+- **Database:** PostgreSQL  
+- **Machine Learning:** scikit-learn, pandas, numpy  
+- **AI:** OpenAI API  
+- **Cloud Deployment:** Railway
 
 ## Screenshots
 
