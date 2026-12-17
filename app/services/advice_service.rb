@@ -96,7 +96,7 @@ class AdviceService
         'Authorization' => "Bearer #{api_key}"
       },
       body: {
-        model: 'gpt-3.5-turbo',
+        model: ENV.fetch('OPENAI_MODEL', 'gpt-6-luna'),
         messages: [
           {
             role: 'system',
@@ -107,8 +107,8 @@ class AdviceService
             content: prompt
           }
         ],
-        temperature: 0.7,
-        max_tokens: 300
+        reasoning_effort: 'none',
+        max_completion_tokens: 400
       }.to_json,
       timeout: 30
     )
@@ -117,7 +117,11 @@ class AdviceService
       result = JSON.parse(response.body, symbolize_names: true)
       explanation = result.dig(:choices, 0, :message, :content)
 
-      { success: true, explanation: explanation }
+      if explanation.present?
+        { success: true, explanation: explanation }
+      else
+        { success: false, error: "OpenAI returned an empty explanation." }
+      end
     else
       error_message = response.parsed_response&.dig('error', 'message') || 'Unknown error'
       { success: false, error: "OpenAI API error: #{error_message}" }
