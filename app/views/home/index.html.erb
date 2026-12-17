@@ -1,27 +1,496 @@
-<div style="text-align: center; padding: 3rem 0;">
-  <h1 style="font-size: 3rem; margin-bottom: 1rem;">Welcome to FinTrack</h1>
-  <p style="font-size: 1.5rem; color: #666; margin-bottom: 2rem;">Your Autonomous Financial Advisor</p>
+<% content_for :full_width, true %>
+<% content_for :title, "FinTrack — Personal Finance & ML Savings Forecasting" %>
 
-  <p style="max-width: 800px; margin: 0 auto 2rem; line-height: 1.6; color: #555;">
-    FinTrack helps you understand your spending patterns, forecast your savings, and explore "what-if" scenarios
-    to make better financial decisions. Powered by machine learning and AI, FinTrack provides clear, actionable insights.
-  </p>
-
-  <p style="background: #fff3cd; padding: 1rem; border: 1px solid #ffc107; border-radius: 4px; max-width: 800px; margin: 0 auto 2rem;">
-    <strong>Important:</strong> This is not financial advice. FinTrack is an educational tool only.
-  </p>
-
-  <% if user_signed_in? %>
-    <div style="margin-top: 2rem;">
-      <h2>Welcome back, <%= current_user.email %>!</h2>
-      <p>Ready to track your finances?</p>
-      <%= link_to "Go to Dashboard", root_path, style: "display: inline-block; background: #2c3e50; color: white; padding: 1rem 2rem; text-decoration: none; border-radius: 4px; margin: 0.5rem;" %>
-      <%= link_to "View Transactions", "#", style: "display: inline-block; background: #3498db; color: white; padding: 1rem 2rem; text-decoration: none; border-radius: 4px; margin: 0.5rem;" %>
+<!-- Hero Section -->
+<section class="ft-hero">
+  <div class="ft-hero-inner">
+    <div class="ft-badge">
+      <span class="ft-badge-dot"></span>
+      <span>Machine Learning Forecasting &bull; AI Trend Insights</span>
     </div>
-  <% else %>
-    <div style="margin-top: 2rem;">
-      <%= link_to "Sign Up", new_user_registration_path, style: "display: inline-block; background: #27ae60; color: white; padding: 1rem 2rem; text-decoration: none; border-radius: 4px; margin: 0.5rem;" %>
-      <%= link_to "Sign In", new_user_session_path, style: "display: inline-block; background: #2c3e50; color: white; padding: 1rem 2rem; text-decoration: none; border-radius: 4px; margin: 0.5rem;" %>
+
+    <h1>See where your money goes—and <span>forecast your savings</span> 12 months ahead.</h1>
+
+    <p class="ft-hero-sub">
+      FinTrack tracks your income and expenses with automatic categorization, visualizes spending patterns,
+      uses linear regression to predict future net savings, and lets you test real-time what-if scenarios.
+    </p>
+
+    <div class="ft-hero-actions">
+      <a href="#live-demo" class="ft-btn ft-btn-primary ft-btn-lg">
+        Try Interactive Demo
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+      </a>
+      <% if user_signed_in? %>
+        <%= link_to "Open My Dashboard", dashboard_path, class: "ft-btn ft-btn-secondary ft-btn-lg" %>
+      <% else %>
+        <%= link_to "Create Free Account", new_user_registration_path, class: "ft-btn ft-btn-ghost ft-btn-lg" %>
+      <% end %>
     </div>
-  <% end %>
-</div>
+
+    <div class="ft-hero-meta">
+      <span>&#10003; Explore right away—no sign-up required</span>
+      <span>&#10003; CSV import or manual entry</span>
+      <span>&#10003; 12-month linear regression forecasts</span>
+    </div>
+  </div>
+</section>
+
+<!-- Live Interactive Demo Section -->
+<section id="live-demo" class="ft-section">
+  <div class="ft-section-header">
+    <div>
+      <p class="ft-section-eyebrow">Interactive Preview</p>
+      <h2 class="ft-section-title">Experience FinTrack before you sign up</h2>
+      <p class="ft-section-desc">
+        Move the what-if sliders or add a sample expense below to see how FinTrack's linear regression forecast and charts react in real time.
+      </p>
+    </div>
+    <% unless user_signed_in? %>
+      <%= link_to "Sign Up to Save Your Data →", new_user_registration_path, class: "ft-btn ft-btn-secondary ft-btn-sm" %>
+    <% end %>
+  </div>
+
+  <div class="ft-demo-shell">
+    <div class="ft-demo-topbar">
+      <div class="ft-demo-topbar-left">
+        <div class="ft-window-dots" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <strong style="font-size: 0.9rem;">FinTrack Dashboard</strong>
+        <span class="ft-demo-pill">Interactive Demo &bull; Sample Data</span>
+      </div>
+      <div class="ft-demo-topbar-cta">
+        <span>Want to import your own CSV?</span>
+        <% if user_signed_in? %>
+          <%= link_to "Go to Dashboard", dashboard_path %>
+        <% else %>
+          <%= link_to "Sign Up Free", new_user_registration_path %>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="ft-demo-body">
+      <!-- Live KPI Cards -->
+      <div class="ft-kpi-grid">
+        <div class="ft-kpi-card">
+          <p class="ft-kpi-label">Avg Monthly Income</p>
+          <p class="ft-kpi-value positive" id="demoIncome">$5,400</p>
+          <p class="ft-kpi-sub">Salary &amp; side income</p>
+        </div>
+        <div class="ft-kpi-card">
+          <p class="ft-kpi-label">Avg Monthly Expenses</p>
+          <p class="ft-kpi-value negative" id="demoExpenses">$3,620</p>
+          <p class="ft-kpi-sub">Auto-categorized spending</p>
+        </div>
+        <div class="ft-kpi-card">
+          <p class="ft-kpi-label">Avg Monthly Savings</p>
+          <p class="ft-kpi-value positive" id="demoNetSavings">$1,780</p>
+          <p class="ft-kpi-sub" id="demoSavingsRate">33.0% savings rate</p>
+        </div>
+        <div class="ft-kpi-card">
+          <p class="ft-kpi-label">12-Mo Projected Balance</p>
+          <p class="ft-kpi-value indigo" id="demoProjectedBalance">$33,940</p>
+          <p class="ft-kpi-sub" id="demoScenarioDelta">Baseline ML forecast</p>
+        </div>
+      </div>
+
+      <!-- Charts & Sliders Grid -->
+      <div class="ft-demo-grid">
+        <!-- Forecast + What-If Simulator Card -->
+        <div class="ft-card">
+          <div class="ft-card-head">
+            <h3>12-Month Savings Forecast &amp; What-If Simulator</h3>
+            <span class="ft-chip">Linear Regression</span>
+          </div>
+          <div class="ft-chart-box">
+            <canvas id="demoForecastChart"></canvas>
+          </div>
+
+          <div class="ft-sliders-grid">
+            <div class="ft-slider-group">
+              <label for="demoExtraSavings">
+                <span>Extra Monthly Savings</span>
+                <span class="ft-slider-val">+$<span id="demoExtraSavingsVal">0</span>/mo</span>
+              </label>
+              <input type="range" id="demoExtraSavings" min="0" max="1000" step="50" value="0">
+              <span class="ft-slider-hint">Simulate setting aside additional monthly savings</span>
+            </div>
+
+            <div class="ft-slider-group">
+              <label for="demoExpenseCut">
+                <span>Reduce Monthly Expenses</span>
+                <span class="ft-slider-val">-<span id="demoExpenseCutVal">0</span>%</span>
+              </label>
+              <input type="range" id="demoExpenseCut" min="0" max="40" step="5" value="0">
+              <span class="ft-slider-hint">See how trimming recurring spending compounds</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Breakdown + Live Sample Expense Card -->
+        <div class="ft-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div class="ft-card-head">
+              <h3>Expenses by Category</h3>
+              <span class="ft-chip ft-chip-emerald">Auto-Categorized</span>
+            </div>
+            <div class="ft-chart-box-sm">
+              <canvas id="demoCategoryChart"></canvas>
+            </div>
+          </div>
+
+          <form id="demoQuickExpenseForm" class="ft-quick-form">
+            <select id="demoCategorySelect" aria-label="Expense category">
+              <option value="Dining">Dining</option>
+              <option value="Groceries">Groceries</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Transport">Transport</option>
+              <option value="Utilities">Utilities</option>
+              <option value="Housing">Housing</option>
+            </select>
+            <input type="number" id="demoAmountInput" min="10" max="2000" step="10" value="120" placeholder="Amount ($)" aria-label="Expense amount">
+            <button type="submit" class="ft-btn ft-btn-secondary ft-btn-sm">
+              + Add Sample Expense to Demo
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Dynamic AI Insight Card -->
+      <div class="ft-ai-box">
+        <div class="ft-ai-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="ft-ai-title">AI Financial Trend Insight (Live Preview)</p>
+          <p class="ft-ai-text" id="demoAiInsight">
+            Based on your 6-month upward net-savings trend, FinTrack's linear regression model projects your balance will grow from <strong>$8,500</strong> to <strong>$33,940</strong> over the next 12 months. Try adjusting the sliders above to test how small lifestyle changes accelerate your goal.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="ft-section" style="padding-top: 1rem;">
+  <div class="ft-section-header">
+    <div>
+      <p class="ft-section-eyebrow">Built for Clarity</p>
+      <h2 class="ft-section-title">Everything you need to understand your financial trajectory</h2>
+    </div>
+  </div>
+
+  <div class="ft-features-grid">
+    <div class="ft-feature-card">
+      <div class="ft-feature-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+      </div>
+      <h3>CSV Import &amp; Auto-Tagging</h3>
+      <p>Upload bank CSV exports in seconds or enter transactions manually—expenses are automatically grouped into clean categories.</p>
+    </div>
+
+    <div class="ft-feature-card">
+      <div class="ft-feature-icon indigo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+      </div>
+      <h3>Interactive Spending Charts</h3>
+      <p>Spot monthly cash-flow shifts and category breakdowns at a glance with responsive, hoverable visualizations.</p>
+    </div>
+
+    <div class="ft-feature-card">
+      <div class="ft-feature-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+          <polyline points="16 7 22 7 22 13"></polyline>
+        </svg>
+      </div>
+      <h3>12-Month ML Forecasting</h3>
+      <p>Linear regression analyzes your historical monthly net savings to project your balance across the upcoming year.</p>
+    </div>
+
+    <div class="ft-feature-card">
+      <div class="ft-feature-icon indigo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </div>
+      <h3>What-If Scenarios &amp; AI Insights</h3>
+      <p>Test lifestyle adjustments with interactive sliders and get plain-English AI explanations of your financial trends.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Bottom Call to Action -->
+<% unless user_signed_in? %>
+  <section class="ft-section" style="padding-top: 0.5rem; padding-bottom: 3.5rem;">
+    <div class="ft-cta-banner">
+      <h2>Ready to track your real numbers?</h2>
+      <p>Create a free account to upload your own transactions, save custom forecasts, and generate personalized AI insights.</p>
+      <div class="ft-hero-actions" style="margin-bottom: 0;">
+        <%= link_to "Create Free Account", new_user_registration_path, class: "ft-btn ft-btn-primary ft-btn-lg" %>
+        <%= link_to "Sign In", new_user_session_path, class: "ft-btn ft-btn-ghost ft-btn-lg" %>
+      </div>
+    </div>
+  </section>
+<% end %>
+
+<script>
+  (function() {
+    function initFinTrackDemo() {
+      const forecastCanvas = document.getElementById('demoForecastChart');
+      const categoryCanvas = document.getElementById('demoCategoryChart');
+      if (!forecastCanvas || !categoryCanvas || typeof Chart === 'undefined') return;
+
+      // Destroy existing Chart instances (safe for Turbo navigation)
+      const existingForecast = Chart.getChart(forecastCanvas);
+      if (existingForecast) existingForecast.destroy();
+      const existingCategory = Chart.getChart(categoryCanvas);
+      if (existingCategory) existingCategory.destroy();
+
+      // Sample financial profile
+      const STARTING_BALANCE = 8500;
+      const MONTHLY_INCOME = 5400;
+      const categories = {
+        Housing: 1650,
+        Groceries: 580,
+        Dining: 410,
+        Transport: 360,
+        Utilities: 290,
+        Entertainment: 330
+      };
+
+      // Generate upcoming 12 month labels
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const now = new Date();
+      const forecastLabels = [];
+      for (let i = 1; i <= 12; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+        forecastLabels.push(monthNames[d.getMonth()] + ' ' + d.getFullYear());
+      }
+
+      // Simple linear regression projection over 12 months based on current monthly net savings + gentle trend
+      function computeForecast(baseMonthlyNet, extraSavings, expenseCutPct, currentExpenses) {
+        // Historical 6-month net savings trend ending at baseMonthlyNet
+        const history = [-180, -130, -85, -50, -20, 0].map(offset => baseMonthlyNet + offset);
+        const n = history.length;
+        let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+        for (let i = 0; i < n; i++) {
+          sumX += i;
+          sumY += history[i];
+          sumXY += i * history[i];
+          sumXX += i * i;
+        }
+        const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+        const intercept = (sumY - slope * sumX) / n;
+
+        const baselineBalances = [];
+        const scenarioBalances = [];
+        let baseCum = STARTING_BALANCE;
+        let scenCum = STARTING_BALANCE;
+        const monthlyExpenseSavings = currentExpenses * (expenseCutPct / 100);
+
+        for (let m = 0; m < 12; m++) {
+          const predictedNet = intercept + slope * (n + m);
+          baseCum += predictedNet;
+          scenCum += predictedNet + extraSavings + monthlyExpenseSavings;
+          baselineBalances.push(Math.round(baseCum));
+          scenarioBalances.push(Math.round(scenCum));
+        }
+        return { baselineBalances, scenarioBalances };
+      }
+
+      function totalExpenses() {
+        return Object.values(categories).reduce((a, b) => a + b, 0);
+      }
+
+      const fmt = (val) => (val < 0 ? '-$' : '$') + Math.abs(Math.round(val)).toLocaleString();
+
+      const extraSlider = document.getElementById('demoExtraSavings');
+      const cutSlider = document.getElementById('demoExpenseCut');
+      const extraValEl = document.getElementById('demoExtraSavingsVal');
+      const cutValEl = document.getElementById('demoExpenseCutVal');
+      const expensesEl = document.getElementById('demoExpenses');
+      const netEl = document.getElementById('demoNetSavings');
+      const rateEl = document.getElementById('demoSavingsRate');
+      const projEl = document.getElementById('demoProjectedBalance');
+      const deltaEl = document.getElementById('demoScenarioDelta');
+      const aiEl = document.getElementById('demoAiInsight');
+
+      const initialExpenses = totalExpenses();
+      const initialNet = MONTHLY_INCOME - initialExpenses;
+      const initialProj = computeForecast(initialNet, 0, 0, initialExpenses);
+
+      const forecastChart = new Chart(forecastCanvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: forecastLabels,
+          datasets: [
+            {
+              label: 'Baseline ML Forecast',
+              data: initialProj.baselineBalances,
+              borderColor: '#94a3b8',
+              backgroundColor: 'rgba(148, 163, 184, 0.08)',
+              borderDash: [6, 5],
+              borderWidth: 2,
+              tension: 0.35,
+              pointRadius: 2,
+              fill: false
+            },
+            {
+              label: 'What-If Scenario',
+              data: initialProj.scenarioBalances,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.12)',
+              borderWidth: 3,
+              tension: 0.35,
+              pointRadius: 3,
+              pointBackgroundColor: '#10b981',
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'end',
+              labels: { boxWidth: 12, usePointStyle: true, font: { size: 12 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ctx.dataset.label + ': ' + fmt(ctx.parsed.y)
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            y: {
+              grid: { color: '#f1f5f9' },
+              ticks: {
+                font: { size: 11 },
+                callback: (v) => '$' + (v / 1000).toFixed(0) + 'k'
+              }
+            }
+          }
+        }
+      });
+
+      const categoryColors = ['#0f172a', '#10b981', '#6366f1', '#f59e0b', '#06b6d4', '#ec4899'];
+      const categoryChart = new Chart(categoryCanvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(categories),
+          datasets: [{
+            data: Object.values(categories),
+            backgroundColor: categoryColors,
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 10, padding: 10, usePointStyle: true, font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ctx.label + ': ' + fmt(ctx.parsed) + '/mo'
+              }
+            }
+          }
+        }
+      });
+
+      function refreshDemo() {
+        const exp = totalExpenses();
+        const net = MONTHLY_INCOME - exp;
+        const extra = parseFloat(extraSlider.value) || 0;
+        const cutPct = parseFloat(cutSlider.value) || 0;
+
+        extraValEl.textContent = extra;
+        cutValEl.textContent = cutPct;
+
+        const { baselineBalances, scenarioBalances } = computeForecast(net, extra, cutPct, exp);
+        const baseFinal = baselineBalances[11];
+        const scenFinal = scenarioBalances[11];
+        const diff = scenFinal - baseFinal;
+
+        expensesEl.textContent = fmt(exp);
+        netEl.textContent = fmt(net);
+        netEl.className = 'ft-kpi-value ' + (net >= 0 ? 'positive' : 'negative');
+        rateEl.textContent = ((net / MONTHLY_INCOME) * 100).toFixed(1) + '% savings rate';
+
+        projEl.textContent = fmt(scenFinal);
+        if (diff > 0) {
+          deltaEl.textContent = '+' + fmt(diff) + ' vs. baseline';
+          deltaEl.style.color = '#059669';
+          deltaEl.style.fontWeight = '600';
+        } else {
+          deltaEl.textContent = 'Baseline ML forecast';
+          deltaEl.style.color = '';
+          deltaEl.style.fontWeight = '';
+        }
+
+        forecastChart.data.datasets[0].data = baselineBalances;
+        forecastChart.data.datasets[1].data = scenarioBalances;
+        forecastChart.update();
+
+        categoryChart.data.datasets[0].data = Object.values(categories);
+        categoryChart.update();
+
+        // Update AI insight text dynamically
+        const topCat = Object.entries(categories).sort((a, b) => b[1] - a[1])[0];
+        if (diff > 0) {
+          aiEl.innerHTML = `With <strong>+${fmt(extra)}/mo</strong> in extra savings and a <strong>${cutPct}%</strong> expense reduction, your projected 12-month balance rises from <strong>${fmt(baseFinal)}</strong> to <strong>${fmt(scenFinal)}</strong>—an extra <strong>${fmt(diff)}</strong> in one year. Your largest expense category is currently <strong>${topCat[0]}</strong> (${fmt(topCat[1])}/mo).`;
+        } else {
+          aiEl.innerHTML = `Based on your current monthly net savings of <strong>${fmt(net)}</strong>, FinTrack's linear regression model projects your balance will reach <strong>${fmt(baseFinal)}</strong> in 12 months. Your largest expense category is <strong>${topCat[0]}</strong> (${fmt(topCat[1])}/mo)—try moving the sliders to test what-if savings scenarios.`;
+        }
+      }
+
+      extraSlider.addEventListener('input', refreshDemo);
+      cutSlider.addEventListener('input', refreshDemo);
+
+      const quickForm = document.getElementById('demoQuickExpenseForm');
+      if (quickForm && !quickForm.dataset.bound) {
+        quickForm.dataset.bound = 'true';
+        quickForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          const cat = document.getElementById('demoCategorySelect').value;
+          const amt = parseFloat(document.getElementById('demoAmountInput').value);
+          if (cat && !isNaN(amt) && amt > 0) {
+            categories[cat] = (categories[cat] || 0) + amt;
+            refreshDemo();
+          }
+        });
+      }
+
+      refreshDemo();
+    }
+
+    document.addEventListener('DOMContentLoaded', initFinTrackDemo);
+    document.addEventListener('turbo:load', initFinTrackDemo);
+    if (document.readyState !== 'loading') {
+      initFinTrackDemo();
+    }
+  })();
+</script>

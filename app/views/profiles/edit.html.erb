@@ -1,44 +1,80 @@
-<div style="max-width: 600px; margin: 0 auto;">
-  <h1>Your Financial Profile</h1>
-  <p style="color: #666; margin-bottom: 2rem;">
-    Set up your financial information to help FinTrack provide personalized insights and forecasts.
-  </p>
+<% content_for :title, "Financial Profile — FinTrack" %>
 
-  <%= form_with(model: @user, url: profile_path, method: :patch, local: true) do |form| %>
-    <% if @user.errors.any? %>
-      <div style="background: #f8d7da; color: #721c24; padding: 1rem; border: 1px solid #f5c6cb; border-radius: 4px; margin-bottom: 1rem;">
-        <h2 style="margin-top: 0;">
-          <%= pluralize(@user.errors.count, "error") %> prohibited this profile from being saved:
-        </h2>
-        <ul>
-          <% @user.errors.full_messages.each do |message| %>
-            <li><%= message %></li>
-          <% end %>
-        </ul>
+<div class="ft-form-shell">
+  <%= link_to "← Back to Dashboard", dashboard_path, class: "ft-back-link" %>
+
+  <div class="ft-form-card">
+    <h1>Financial Profile</h1>
+    <p class="ft-page-sub" style="margin-bottom: 1.75rem;">
+      Keep your income and savings goals up to date so FinTrack can tailor your forecasts and AI insights.
+    </p>
+
+    <%= form_with(model: @user, url: profile_path, method: :patch, local: true) do |form| %>
+      <% if @user.errors.any? %>
+        <div class="ft-error-box">
+          <h2><%= pluralize(@user.errors.count, "error") %> prohibited this profile from being saved:</h2>
+          <ul>
+            <% @user.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="ft-form-group">
+        <%= form.label :monthly_income, "Monthly Income ($)" %>
+        <%= form.number_field :monthly_income, step: 0.01, min: 0, placeholder: "e.g., 5000.00", class: "ft-input" %>
+        <span class="ft-form-hint">Your average monthly income (before taxes)</span>
+      </div>
+
+      <div class="ft-form-group">
+        <%= form.label :savings_goal_amount, "Savings Goal Amount ($)" %>
+        <%= form.number_field :savings_goal_amount, step: 0.01, min: 0, placeholder: "e.g., 10000.00", class: "ft-input", id: "profileGoalAmount" %>
+        <span class="ft-form-hint">How much do you want to save? (Optional)</span>
+      </div>
+
+      <div class="ft-form-group">
+        <%= form.label :savings_goal_months, "Savings Goal Timeframe (Months)" %>
+        <%= form.number_field :savings_goal_months, min: 1, max: 120, placeholder: "e.g., 12", class: "ft-input", id: "profileGoalMonths" %>
+        <span class="ft-form-hint">Over how many months? (e.g., 6, 12, 24)</span>
+      </div>
+
+      <div id="goalPreviewBox" class="ft-goal-preview"></div>
+
+      <div class="ft-form-actions">
+        <%= form.submit "Save Profile", class: "ft-btn ft-btn-primary" %>
+        <%= link_to "Cancel", dashboard_path, class: "ft-btn ft-btn-ghost" %>
       </div>
     <% end %>
-
-    <div style="margin-bottom: 1.5rem;">
-      <%= form.label :monthly_income, "Monthly Income ($)", style: "display: block; margin-bottom: 0.5rem; font-weight: bold;" %>
-      <%= form.number_field :monthly_income, step: 0.01, min: 0, placeholder: "e.g., 5000.00", style: "width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;" %>
-      <small style="color: #666;">Your average monthly income (before taxes)</small>
-    </div>
-
-    <div style="margin-bottom: 1.5rem;">
-      <%= form.label :savings_goal_amount, "Savings Goal Amount ($)", style: "display: block; margin-bottom: 0.5rem; font-weight: bold;" %>
-      <%= form.number_field :savings_goal_amount, step: 0.01, min: 0, placeholder: "e.g., 10000.00", style: "width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;" %>
-      <small style="color: #666;">How much do you want to save? (Optional)</small>
-    </div>
-
-    <div style="margin-bottom: 1.5rem;">
-      <%= form.label :savings_goal_months, "Savings Goal Timeframe (Months)", style: "display: block; margin-bottom: 0.5rem; font-weight: bold;" %>
-      <%= form.number_field :savings_goal_months, min: 1, max: 120, placeholder: "e.g., 12", style: "width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;" %>
-      <small style="color: #666;">Over how many months? (e.g., 6, 12, 24)</small>
-    </div>
-
-    <div style="margin-top: 2rem;">
-      <%= form.submit "Save Profile", style: "background: #27ae60; color: white; padding: 1rem 2rem; border: none; border-radius: 4px; font-size: 1rem; cursor: pointer;" %>
-      <%= link_to "Cancel", root_path, style: "margin-left: 1rem; color: #666; text-decoration: none;" %>
-    </div>
-  <% end %>
+  </div>
 </div>
+
+<script>
+  (function() {
+    function initGoalPreview() {
+      const amtEl = document.getElementById('profileGoalAmount');
+      const monthsEl = document.getElementById('profileGoalMonths');
+      const box = document.getElementById('goalPreviewBox');
+      if (!amtEl || !monthsEl || !box) return;
+
+      function update() {
+        const amt = parseFloat(amtEl.value);
+        const months = parseInt(monthsEl.value, 10);
+        if (amt > 0 && months > 0) {
+          const perMonth = (amt / months).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          box.innerHTML = `<strong>Monthly Target:</strong> To save <strong>$${amt.toLocaleString()}</strong> in <strong>${months} months</strong>, you'll need to set aside about <strong>$${perMonth}/month</strong>.`;
+          box.style.display = 'block';
+        } else {
+          box.style.display = 'none';
+        }
+      }
+
+      amtEl.addEventListener('input', update);
+      monthsEl.addEventListener('input', update);
+      update();
+    }
+    document.addEventListener('DOMContentLoaded', initGoalPreview);
+    document.addEventListener('turbo:load', initGoalPreview);
+    if (document.readyState !== 'loading') initGoalPreview();
+  })();
+</script>

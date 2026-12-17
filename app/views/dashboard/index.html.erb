@@ -1,116 +1,171 @@
-<div>
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+<% content_for :title, "Dashboard — FinTrack" %>
+
+<div class="ft-stack">
+  <!-- Page Header -->
+  <div class="ft-page-header">
     <div>
       <h1>Dashboard</h1>
-      <p style="color: #666; margin: 0;">Welcome back, <%= @user.email %>!</p>
+      <p class="ft-page-sub">Welcome back, <strong><%= @user.email %></strong></p>
     </div>
-    <div style="display: flex; gap: 1rem;">
-      <%= link_to "Add Transaction", new_transaction_path, style: "background: #27ae60; color: white; padding: 0.75rem 1.5rem; text-decoration: none; border-radius: 4px; white-space: nowrap;" %>
+    <div class="ft-page-actions">
+      <%= link_to "Upload CSV", upload_transactions_path, class: "ft-btn ft-btn-ghost" %>
+      <%= link_to "+ Add Transaction", new_transaction_path, class: "ft-btn ft-btn-primary" %>
       <% if @transactions.any? %>
-        <%= button_to "Run Forecast", generate_forecast_path, method: :post, style: "background: #9b59b6; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; white-space: nowrap;" %>
+        <%= button_to "Run 12-Mo Forecast", generate_forecast_path, method: :post, class: "ft-btn ft-btn-indigo", form: { style: "margin: 0;" } %>
       <% end %>
     </div>
   </div>
 
   <% if @transactions.empty? %>
-    <div style="text-align: center; padding: 3rem; background: #f8f9fa; border-radius: 4px; margin-bottom: 2rem;">
-      <h2 style="color: #666;">No transaction data yet</h2>
-      <p style="color: #999; margin-bottom: 1.5rem;">Add transactions to see your financial insights and forecasts.</p>
-      <%= link_to "Add Transaction", new_transaction_path, style: "display: inline-block; background: #27ae60; color: white; padding: 1rem 2rem; text-decoration: none; border-radius: 4px; margin-right: 1rem;" %>
-      <%= link_to "Upload CSV", upload_transactions_path, style: "display: inline-block; background: #3498db; color: white; padding: 1rem 2rem; text-decoration: none; border-radius: 4px;" %>
+    <div class="ft-empty-state">
+      <div class="ft-empty-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+          <polyline points="16 7 22 7 22 13"></polyline>
+        </svg>
+      </div>
+      <h2>No transaction data yet</h2>
+      <p>Import a bank CSV or add your first transactions manually to unlock spending charts, 12-month ML forecasts, and AI insights.</p>
+      <div class="ft-hero-actions" style="margin-bottom: 0;">
+        <%= link_to "+ Add Transaction", new_transaction_path, class: "ft-btn ft-btn-primary" %>
+        <%= link_to "Upload CSV", upload_transactions_path, class: "ft-btn ft-btn-secondary" %>
+      </div>
     </div>
   <% else %>
-    <!-- Summary Cards -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
-      <div style="background: white; padding: 1.5rem; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-        <h3 style="margin: 0 0 0.5rem 0; color: #666; font-size: 0.875rem; text-transform: uppercase;">Avg Monthly Income</h3>
-        <p style="margin: 0; font-size: 2rem; font-weight: bold; color: #27ae60;"><%= number_to_currency(@stats[:avg_monthly_income]) %></p>
+    <!-- Summary KPI Cards -->
+    <div class="ft-kpi-grid" style="margin-bottom: 0;">
+      <div class="ft-kpi-card">
+        <p class="ft-kpi-label">Avg Monthly Income</p>
+        <p class="ft-kpi-value positive"><%= number_to_currency(@stats[:avg_monthly_income]) %></p>
+        <p class="ft-kpi-sub">12-month average</p>
       </div>
 
-      <div style="background: white; padding: 1.5rem; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-        <h3 style="margin: 0 0 0.5rem 0; color: #666; font-size: 0.875rem; text-transform: uppercase;">Avg Monthly Expenses</h3>
-        <p style="margin: 0; font-size: 2rem; font-weight: bold; color: #e74c3c;"><%= number_to_currency(@stats[:avg_monthly_expenses]) %></p>
+      <div class="ft-kpi-card">
+        <p class="ft-kpi-label">Avg Monthly Expenses</p>
+        <p class="ft-kpi-value negative"><%= number_to_currency(@stats[:avg_monthly_expenses]) %></p>
+        <p class="ft-kpi-sub">12-month average</p>
       </div>
 
-      <div style="background: white; padding: 1.5rem; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-        <h3 style="margin: 0 0 0.5rem 0; color: #666; font-size: 0.875rem; text-transform: uppercase;">Avg Monthly Savings</h3>
-        <p style="margin: 0; font-size: 2rem; font-weight: bold; color: <%= @stats[:avg_monthly_savings] >= 0 ? '#27ae60' : '#e74c3c' %>;"><%= number_to_currency(@stats[:avg_monthly_savings]) %></p>
+      <div class="ft-kpi-card">
+        <p class="ft-kpi-label">Avg Monthly Savings</p>
+        <p class="ft-kpi-value <%= @stats[:avg_monthly_savings] >= 0 ? 'positive' : 'negative' %>">
+          <%= number_to_currency(@stats[:avg_monthly_savings]) %>
+        </p>
+        <p class="ft-kpi-sub">Net monthly cash flow</p>
       </div>
 
-      <div style="background: white; padding: 1.5rem; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-        <h3 style="margin: 0 0 0.5rem 0; color: #666; font-size: 0.875rem; text-transform: uppercase;">Total Transactions</h3>
-        <p style="margin: 0; font-size: 2rem; font-weight: bold; color: #3498db;"><%= @stats[:transaction_count] %></p>
+      <div class="ft-kpi-card">
+        <p class="ft-kpi-label">Total Transactions</p>
+        <p class="ft-kpi-value indigo"><%= @stats[:transaction_count] %></p>
+        <p class="ft-kpi-sub">Tracked in past 12 months</p>
       </div>
     </div>
 
     <!-- Charts Row -->
-    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
-      <!-- Monthly Net Savings Chart -->
-      <div style="background: white; padding: 1.5rem; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-        <h2 style="margin: 0 0 1rem 0;">Monthly Net Savings Trend</h2>
-        <canvas id="savingsChart" height="80"></canvas>
+    <div class="ft-demo-grid" style="margin-bottom: 0;">
+      <div class="ft-card">
+        <div class="ft-card-head">
+          <h3>Monthly Net Savings Trend</h3>
+          <span class="ft-chip ft-chip-emerald">12 Months</span>
+        </div>
+        <div class="ft-chart-box">
+          <canvas id="savingsChart"></canvas>
+        </div>
       </div>
 
-      <!-- Category Breakdown Chart -->
-      <div style="background: white; padding: 1.5rem; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-        <h2 style="margin: 0 0 1rem 0;">Expenses by Category</h2>
-        <canvas id="categoryChart"></canvas>
+      <div class="ft-card">
+        <div class="ft-card-head">
+          <h3>Expenses by Category</h3>
+          <span class="ft-chip">Auto-Categorized</span>
+        </div>
+        <div class="ft-chart-box">
+          <canvas id="categoryChart"></canvas>
+        </div>
       </div>
     </div>
 
-    <!-- Forecast Section -->
+    <!-- Forecast & What-If & AI Sections -->
     <% if @forecast %>
-      <div style="background: white; padding: 1.5rem; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 2rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <h2 style="margin: 0;">12-Month Savings Forecast</h2>
-          <small style="color: #666;">Generated: <%= @forecast.generated_at.strftime("%b %d, %Y at %I:%M %p") %></small>
+      <% expected_total_savings = @forecast.predicted_monthly_net_savings.sum %>
+      <% projected_final_balance = @forecast.starting_balance + expected_total_savings %>
+
+      <!-- 12-Month Forecast Card -->
+      <div class="ft-card">
+        <div class="ft-card-head">
+          <div>
+            <h3>12-Month Savings Forecast</h3>
+          </div>
+          <span class="ft-chip">Generated <%= @forecast.generated_at.strftime("%b %d, %Y at %I:%M %p") %></span>
         </div>
-        <canvas id="forecastChart" height="80"></canvas>
-        <div style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 4px;">
-          <h3 style="margin: 0 0 0.5rem 0;">Projection Summary</h3>
-          <p style="margin: 0; color: #666;">
-            Starting Balance: <strong><%= number_to_currency(@forecast.starting_balance) %></strong><br>
-            Projected Balance (12 months): <strong><%= number_to_currency(@forecast.starting_balance + @forecast.predicted_monthly_net_savings.sum) %></strong><br>
-            Expected Total Savings: <strong style="color: <%= (@forecast.predicted_monthly_net_savings.sum >= 0) ? '#27ae60' : '#e74c3c' %>;"><%= number_to_currency(@forecast.predicted_monthly_net_savings.sum) %></strong>
-          </p>
+
+        <div class="ft-chart-box">
+          <canvas id="forecastChart"></canvas>
+        </div>
+
+        <div class="ft-summary-strip">
+          <div class="ft-summary-item">
+            <span>Starting Balance</span>
+            <strong><%= number_to_currency(@forecast.starting_balance) %></strong>
+          </div>
+          <div class="ft-summary-item">
+            <span>Projected Balance (12 Mo)</span>
+            <strong><%= number_to_currency(projected_final_balance) %></strong>
+          </div>
+          <div class="ft-summary-item">
+            <span>Expected Total Savings</span>
+            <strong class="<%= expected_total_savings >= 0 ? 'positive' : 'negative' %>">
+              <%= number_to_currency(expected_total_savings) %>
+            </strong>
+          </div>
         </div>
       </div>
 
-      <!-- Scenario Simulation Section -->
-      <div style="background: white; padding: 1.5rem; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 2rem;">
-        <h2 style="margin: 0 0 1rem 0;">What-If Scenario Simulator</h2>
-        <p style="color: #666; margin-bottom: 1.5rem;">Adjust the sliders below to see how changes to your savings and spending habits could impact your future balance.</p>
+      <!-- What-If Scenario Simulator Card -->
+      <div class="ft-card">
+        <div class="ft-card-head">
+          <h3>What-If Scenario Simulator</h3>
+          <span class="ft-chip ft-chip-emerald">Interactive</span>
+        </div>
+        <p style="color: var(--ft-text-secondary); margin: 0 0 1rem; font-size: 0.9375rem;">
+          Adjust the sliders below to see how changes to your savings and spending habits impact your projected 12-month balance.
+        </p>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 1.5rem;">
-          <div>
-            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Extra Monthly Savings: $<span id="savingsValue">0</span></label>
-            <input type="range" id="extraSavings" min="0" max="1000" step="50" value="0" style="width: 100%;">
-            <small style="color: #666;">Add extra savings each month</small>
+        <div class="ft-sliders-grid" style="margin-top: 0; margin-bottom: 1.25rem;">
+          <div class="ft-slider-group">
+            <label for="extraSavings">
+              <span>Extra Monthly Savings</span>
+              <span class="ft-slider-val">+$<span id="savingsValue">0</span>/mo</span>
+            </label>
+            <input type="range" id="extraSavings" min="0" max="1000" step="50" value="0">
+            <span class="ft-slider-hint">Add extra savings each month</span>
           </div>
 
-          <div>
-            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Reduce Expenses By: <span id="expenseValue">0</span>%</label>
-            <input type="range" id="expenseReduction" min="0" max="50" step="5" value="0" style="width: 100%;">
-            <small style="color: #666;">Reduce your monthly expenses</small>
+          <div class="ft-slider-group">
+            <label for="expenseReduction">
+              <span>Reduce Monthly Expenses</span>
+              <span class="ft-slider-val">-<span id="expenseValue">0</span>%</span>
+            </label>
+            <input type="range" id="expenseReduction" min="0" max="50" step="5" value="0">
+            <span class="ft-slider-hint">Reduce your monthly expenses</span>
           </div>
         </div>
 
-        <canvas id="scenarioChart" height="80"></canvas>
+        <div class="ft-chart-box">
+          <canvas id="scenarioChart"></canvas>
+        </div>
 
-        <div style="margin-top: 1rem; padding: 1rem; background: #e8f5e9; border-radius: 4px; border-left: 4px solid #27ae60;">
-          <h3 style="margin: 0 0 0.5rem 0; color: #27ae60;">Scenario Impact</h3>
-          <p id="scenarioImpact" style="margin: 0; color: #666;">
-            Adjust the sliders above to see the impact on your savings.
-          </p>
+        <div class="ft-impact-banner">
+          <h3>Scenario Impact</h3>
+          <p id="scenarioImpact">Adjust the sliders above to compare your custom scenario against your baseline forecast.</p>
         </div>
       </div>
 
-      <!-- AI Insights Section -->
-      <div style="background: white; padding: 1.5rem; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 2rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <h2 style="margin: 0;">AI Financial Insights</h2>
+      <!-- AI Financial Insights Card -->
+      <div class="ft-card">
+        <div class="ft-card-head" style="margin-bottom: 1.15rem;">
+          <h3>AI Financial Insights</h3>
           <%= form_with url: generate_ai_insights_path, method: :post, style: "margin: 0;", id: "aiInsightsForm" do |form| %>
-            <button type="submit" id="generateInsightsBtn" style="background: #3498db; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem;">
+            <button type="submit" id="generateInsightsBtn" class="ft-btn ft-btn-indigo ft-btn-sm">
               <span id="btnText">Get AI Insights</span>
               <span id="btnLoading" style="display: none;">Generating...</span>
             </button>
@@ -118,342 +173,348 @@
         </div>
 
         <% if session[:ai_explanation].present? %>
-          <div style="background: #e3f2fd; padding: 1.5rem; border-radius: 4px; border-left: 4px solid #2196f3; margin-bottom: 1rem;">
-            <div style="color: #1976d2; white-space: pre-wrap; line-height: 1.6;">
-              <%= session[:ai_explanation] %>
+          <div class="ft-ai-box">
+            <div class="ft-ai-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"></path>
+              </svg>
+            </div>
+            <div>
+              <p class="ft-ai-title">Personalized Trend Analysis</p>
+              <div class="ft-ai-text" style="white-space: pre-wrap;"><%= session[:ai_explanation] %></div>
             </div>
           </div>
-          <div style="background: #fff3cd; padding: 0.75rem; border-radius: 4px; font-size: 0.875rem;">
-            <strong>📚 Educational Only:</strong> This AI-generated explanation is for educational purposes only and should not be considered professional financial advice. Always consult with a qualified financial advisor for personalized guidance.
-          </div>
         <% else %>
-          <div style="padding: 2rem; text-align: center; color: #666; background: #f8f9fa; border-radius: 4px;">
-            <p style="margin: 0;">Click "Get AI Insights" to receive an AI-generated explanation of your financial forecast and projections.</p>
-            <small style="color: #999; display: block; margin-top: 0.5rem;">This feature uses OpenAI to analyze your data and provide educational insights.</small>
+          <div style="padding: 2rem; text-align: center; color: var(--ft-text-secondary); background: var(--ft-bg); border: 1px dashed var(--ft-border); border-radius: 12px;">
+            <p style="margin: 0; font-weight: 500;">Click "Get AI Insights" to generate a plain-English explanation of your forecast and active what-if scenario.</p>
+            <small style="color: var(--ft-text-muted); display: block; margin-top: 0.4rem;">Powered by AI trend analysis based on your historical transactions.</small>
           </div>
         <% end %>
       </div>
+    <% else %>
+      <div class="ft-card" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+        <div>
+          <h3 style="margin: 0 0 0.25rem;">Ready for your 12-month ML forecast?</h3>
+          <p style="margin: 0; color: var(--ft-text-secondary); font-size: 0.92rem;">Run linear regression on your transactions to unlock savings projections, what-if sliders, and AI insights.</p>
+        </div>
+        <%= button_to "Run 12-Mo Forecast", generate_forecast_path, method: :post, class: "ft-btn ft-btn-indigo", form: { style: "margin: 0;" } %>
+      </div>
     <% end %>
-
-    <!-- Disclaimer -->
-    <div style="background: #fff3cd; padding: 1rem; border: 1px solid #ffc107; border-radius: 4px; margin-bottom: 2rem;">
-      <strong>⚠️ Important:</strong> This is not financial advice. FinTrack is an educational tool only.
-    </div>
   <% end %>
 </div>
 
 <% unless @transactions.empty? %>
 <script>
-  // Monthly Savings Chart Data
-  const monthlyLabels = <%= raw @monthly_data.keys.map { |d| d.strftime('%b %Y') }.to_json %>;
-  const netSavings = <%= raw @monthly_data.values.map { |v| v[:net] }.to_json %>;
+  (function() {
+    function initDashboardCharts() {
+      const savingsCanvas = document.getElementById('savingsChart');
+      const categoryCanvas = document.getElementById('categoryChart');
+      if (!savingsCanvas || !categoryCanvas || typeof Chart === 'undefined') return;
 
-  // Category Chart Data
-  const categoryLabels = <%= raw @category_data.keys.to_json %>;
-  const categoryValues = <%= raw @category_data.values.to_json %>;
-
-  // Colors for categories
-  const categoryColors = [
-    '#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6',
-    '#1abc9c', '#34495e', '#e67e22', '#95a5a6', '#d35400'
-  ];
-
-  // Monthly Savings Line Chart
-  const savingsCtx = document.getElementById('savingsChart').getContext('2d');
-  new Chart(savingsCtx, {
-    type: 'line',
-    data: {
-      labels: monthlyLabels,
-      datasets: [{
-        label: 'Net Savings',
-        data: netSavings,
-        borderColor: '#27ae60',
-        backgroundColor: 'rgba(46, 204, 113, 0.1)',
-        tension: 0.4,
-        fill: true
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: true,
-      plugins: {
-        legend: {
-          display: false
-        },
-        tooltip: {
-          callbacks: {
-            label: function(context) {
-              return 'Net Savings: $' + context.parsed.y.toFixed(2);
-            }
-          }
-        }
-      },
-      scales: {
-        y: {
-          beginAtZero: true,
-          ticks: {
-            callback: function(value) {
-              return '$' + value;
-            }
-          }
-        }
-      }
-    }
-  });
-
-  // Category Pie Chart
-  const categoryCtx = document.getElementById('categoryChart').getContext('2d');
-  new Chart(categoryCtx, {
-    type: 'doughnut',
-    data: {
-      labels: categoryLabels,
-      datasets: [{
-        data: categoryValues,
-        backgroundColor: categoryColors.slice(0, categoryLabels.length)
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: true,
-      plugins: {
-        legend: {
-          position: 'bottom',
-          labels: {
-            boxWidth: 12,
-            padding: 10,
-            font: {
-              size: 11
-            }
-          }
-        },
-        tooltip: {
-          callbacks: {
-            label: function(context) {
-              return context.label + ': $' + context.parsed.toFixed(2);
-            }
-          }
-        }
-      }
-    }
-  });
-
-  // Forecast Chart (if available)
-  <% if @forecast %>
-    const forecastLabels = [];
-    const forecastValues = [];
-    let cumulativeBalance = <%= @forecast.starting_balance %>;
-
-    <% @forecast.predicted_monthly_net_savings.each_with_index do |savings, index| %>
-      forecastLabels.push('<%= (index + 1).months.from_now.strftime('%b %Y') %>');
-      cumulativeBalance += <%= savings %>;
-      forecastValues.push(cumulativeBalance);
-    <% end %>
-
-    const forecastCtx = document.getElementById('forecastChart').getContext('2d');
-    new Chart(forecastCtx, {
-      type: 'line',
-      data: {
-        labels: forecastLabels,
-        datasets: [{
-          label: 'Projected Balance',
-          data: forecastValues,
-          borderColor: '#9b59b6',
-          backgroundColor: 'rgba(155, 89, 182, 0.1)',
-          tension: 0.4,
-          fill: true,
-          borderWidth: 3
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: true,
-        plugins: {
-          legend: {
-            display: false
-          },
-          tooltip: {
-            callbacks: {
-              label: function(context) {
-                return 'Projected Balance: $' + context.parsed.y.toFixed(2);
-              }
-            }
-          }
-        },
-        scales: {
-          y: {
-            beginAtZero: false,
-            ticks: {
-              callback: function(value) {
-                return '$' + value.toLocaleString();
-              }
-            }
-          }
-        }
-      }
-    });
-
-    // Scenario Chart
-    const scenarioCtx = document.getElementById('scenarioChart').getContext('2d');
-    let scenarioChart = new Chart(scenarioCtx, {
-      type: 'line',
-      data: {
-        labels: forecastLabels,
-        datasets: [
-          {
-            label: 'Baseline Forecast',
-            data: forecastValues,
-            borderColor: '#95a5a6',
-            backgroundColor: 'rgba(149, 165, 166, 0.1)',
-            tension: 0.4,
-            fill: false,
-            borderWidth: 2,
-            borderDash: [5, 5]
-          },
-          {
-            label: 'Scenario Projection',
-            data: forecastValues,
-            borderColor: '#27ae60',
-            backgroundColor: 'rgba(46, 204, 113, 0.1)',
-            tension: 0.4,
-            fill: true,
-            borderWidth: 3
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: true,
-        plugins: {
-          legend: {
-            display: true,
-            position: 'top'
-          },
-          tooltip: {
-            callbacks: {
-              label: function(context) {
-                return context.dataset.label + ': $' + context.parsed.y.toLocaleString();
-              }
-            }
-          }
-        },
-        scales: {
-          y: {
-            beginAtZero: false,
-            ticks: {
-              callback: function(value) {
-                return '$' + value.toLocaleString();
-              }
-            }
-          }
-        }
-      }
-    });
-
-    // Slider event listeners
-    const extraSavingsSlider = document.getElementById('extraSavings');
-    const expenseReductionSlider = document.getElementById('expenseReduction');
-    const savingsValueDisplay = document.getElementById('savingsValue');
-    const expenseValueDisplay = document.getElementById('expenseValue');
-    const scenarioImpactDisplay = document.getElementById('scenarioImpact');
-
-    let debounceTimer;
-
-    function updateScenario() {
-      const extraSavings = parseFloat(extraSavingsSlider.value);
-      const expenseReduction = parseFloat(expenseReductionSlider.value);
-
-      // Update displays
-      savingsValueDisplay.textContent = extraSavings;
-      expenseValueDisplay.textContent = expenseReduction;
-
-      // Debounce API call
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        fetch('<%= simulate_scenario_path %>', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
-          },
-          body: JSON.stringify({
-            extra_monthly_savings: extraSavings,
-            expense_reduction_percent: expenseReduction
-          })
-        })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            // Update scenario chart
-            scenarioChart.data.datasets[1].data = data.scenario_balances;
-            scenarioChart.update();
-
-            // Update impact display
-            const impact = data.total_impact;
-            const impactFormatted = '$' + Math.abs(impact).toLocaleString();
-            const baselineFinal = '$' + data.baseline_final.toLocaleString();
-            const scenarioFinal = '$' + data.scenario_final.toLocaleString();
-
-            scenarioImpactDisplay.innerHTML = `
-              <strong>Baseline (12 months):</strong> ${baselineFinal}<br>
-              <strong>With Your Changes:</strong> ${scenarioFinal}<br>
-              <strong>Difference:</strong> <span style="color: ${impact >= 0 ? '#27ae60' : '#e74c3c'};">${impact >= 0 ? '+' : ''}${impactFormatted}</span>
-            `;
-          }
-        })
-        .catch(error => console.error('Error simulating scenario:', error));
-      }, 300);
-    }
-
-    extraSavingsSlider.addEventListener('input', updateScenario);
-    expenseReductionSlider.addEventListener('input', updateScenario);
-
-    // Update AI insights button to include current scenario values
-    const generateInsightsBtn = document.getElementById('generateInsightsBtn');
-    if (generateInsightsBtn) {
-      const aiInsightsForm = document.getElementById('aiInsightsForm');
-      const btnText = document.getElementById('btnText');
-      const btnLoading = document.getElementById('btnLoading');
-
-      aiInsightsForm.addEventListener('submit', function(e) {
-        // Show loading state
-        btnText.style.display = 'none';
-        btnLoading.style.display = 'inline';
-        generateInsightsBtn.disabled = true;
-        generateInsightsBtn.style.opacity = '0.6';
-
-        const extraSavings = parseFloat(extraSavingsSlider.value);
-        const expenseReduction = parseFloat(expenseReductionSlider.value);
-
-        // Add current slider values as hidden inputs if they're non-zero
-        if (extraSavings > 0 || expenseReduction > 0) {
-          // Remove any existing hidden fields for these params
-          this.querySelectorAll('input[name="extra_monthly_savings"], input[name="expense_reduction_percent"]').forEach(input => input.remove());
-
-          // Add new hidden fields with current values
-          const extraSavingsInput = document.createElement('input');
-          extraSavingsInput.type = 'hidden';
-          extraSavingsInput.name = 'extra_monthly_savings';
-          extraSavingsInput.value = extraSavings;
-          this.appendChild(extraSavingsInput);
-
-          const expenseReductionInput = document.createElement('input');
-          expenseReductionInput.type = 'hidden';
-          expenseReductionInput.name = 'expense_reduction_percent';
-          expenseReductionInput.value = expenseReduction;
-          this.appendChild(expenseReductionInput);
+      ['savingsChart', 'categoryChart', 'forecastChart', 'scenarioChart'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          const existing = Chart.getChart(el);
+          if (existing) existing.destroy();
         }
       });
-    }
-  <% end %>
 
-  // Add loading state for forecast generation button
-  const forecastBtn = document.querySelector('button[formaction*="generate_forecast"]');
-  if (forecastBtn) {
-    forecastBtn.closest('form').addEventListener('submit', function() {
-      forecastBtn.disabled = true;
-      forecastBtn.style.opacity = '0.6';
-      forecastBtn.textContent = 'Generating...';
-    });
-  }
+      const monthlyLabels = <%= raw @monthly_data.keys.map { |d| d.strftime('%b %Y') }.to_json %>;
+      const netSavings = <%= raw @monthly_data.values.map { |v| v[:net] }.to_json %>;
+      const categoryLabels = <%= raw @category_data.keys.to_json %>;
+      const categoryValues = <%= raw @category_data.values.to_json %>;
+
+      const categoryColors = [
+        '#0f172a', '#10b981', '#6366f1', '#f59e0b', '#06b6d4',
+        '#ec4899', '#8b5cf6', '#f97316', '#64748b', '#14b8a6'
+      ];
+
+      new Chart(savingsCanvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: monthlyLabels,
+          datasets: [{
+            label: 'Net Savings',
+            data: netSavings,
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+            borderWidth: 2.5,
+            tension: 0.35,
+            pointRadius: 3,
+            pointBackgroundColor: '#10b981',
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => 'Net Savings: $' + ctx.parsed.y.toFixed(2)
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f1f5f9' },
+              ticks: {
+                font: { size: 11 },
+                callback: (value) => '$' + value.toLocaleString()
+              }
+            }
+          }
+        }
+      });
+
+      new Chart(categoryCanvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: categoryLabels,
+          datasets: [{
+            data: categoryValues,
+            backgroundColor: categoryColors.slice(0, categoryLabels.length),
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 10, padding: 10, usePointStyle: true, font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ctx.label + ': $' + ctx.parsed.toFixed(2)
+              }
+            }
+          }
+        }
+      });
+
+      <% if @forecast %>
+        const forecastLabels = [];
+        const forecastValues = [];
+        let cumulativeBalance = <%= @forecast.starting_balance %>;
+
+        <% @forecast.predicted_monthly_net_savings.each_with_index do |savings, index| %>
+          forecastLabels.push('<%= (index + 1).months.from_now.strftime('%b %Y') %>');
+          cumulativeBalance += <%= savings %>;
+          forecastValues.push(cumulativeBalance);
+        <% end %>
+
+        const forecastCanvas = document.getElementById('forecastChart');
+        if (forecastCanvas) {
+          new Chart(forecastCanvas.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels: forecastLabels,
+              datasets: [{
+                label: 'Projected Balance',
+                data: forecastValues,
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99, 102, 241, 0.12)',
+                tension: 0.35,
+                fill: true,
+                borderWidth: 3,
+                pointRadius: 3,
+                pointBackgroundColor: '#6366f1'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => 'Projected Balance: $' + ctx.parsed.y.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                  }
+                }
+              },
+              scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+                y: {
+                  beginAtZero: false,
+                  grid: { color: '#f1f5f9' },
+                  ticks: {
+                    font: { size: 11 },
+                    callback: (value) => '$' + value.toLocaleString()
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        const scenarioCanvas = document.getElementById('scenarioChart');
+        if (scenarioCanvas) {
+          const scenarioChart = new Chart(scenarioCanvas.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels: forecastLabels,
+              datasets: [
+                {
+                  label: 'Baseline Forecast',
+                  data: forecastValues,
+                  borderColor: '#94a3b8',
+                  backgroundColor: 'rgba(148, 163, 184, 0.08)',
+                  tension: 0.35,
+                  fill: false,
+                  borderWidth: 2,
+                  borderDash: [6, 5],
+                  pointRadius: 2
+                },
+                {
+                  label: 'Scenario Projection',
+                  data: forecastValues,
+                  borderColor: '#10b981',
+                  backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                  tension: 0.35,
+                  fill: true,
+                  borderWidth: 3,
+                  pointRadius: 3,
+                  pointBackgroundColor: '#10b981'
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { position: 'top', align: 'end', labels: { boxWidth: 12, usePointStyle: true, font: { size: 12 } } },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ctx.dataset.label + ': $' + ctx.parsed.y.toLocaleString()
+                  }
+                }
+              },
+              scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+                y: {
+                  beginAtZero: false,
+                  grid: { color: '#f1f5f9' },
+                  ticks: {
+                    font: { size: 11 },
+                    callback: (value) => '$' + value.toLocaleString()
+                  }
+                }
+              }
+            }
+          });
+
+          const extraSavingsSlider = document.getElementById('extraSavings');
+          const expenseReductionSlider = document.getElementById('expenseReduction');
+          const savingsValueDisplay = document.getElementById('savingsValue');
+          const expenseValueDisplay = document.getElementById('expenseValue');
+          const scenarioImpactDisplay = document.getElementById('scenarioImpact');
+          let debounceTimer;
+
+          function updateScenario() {
+            const extraSavings = parseFloat(extraSavingsSlider.value);
+            const expenseReduction = parseFloat(expenseReductionSlider.value);
+
+            savingsValueDisplay.textContent = extraSavings;
+            expenseValueDisplay.textContent = expenseReduction;
+
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+              fetch('<%= simulate_scenario_path %>', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+                },
+                body: JSON.stringify({
+                  extra_monthly_savings: extraSavings,
+                  expense_reduction_percent: expenseReduction
+                })
+              })
+              .then(response => response.json())
+              .then(data => {
+                if (data.success) {
+                  scenarioChart.data.datasets[1].data = data.scenario_balances;
+                  scenarioChart.update();
+
+                  const impact = data.total_impact;
+                  const impactFormatted = '$' + Math.abs(impact).toLocaleString();
+                  const baselineFinal = '$' + data.baseline_final.toLocaleString();
+                  const scenarioFinal = '$' + data.scenario_final.toLocaleString();
+
+                  scenarioImpactDisplay.innerHTML = `
+                    <strong>Baseline (12 months):</strong> ${baselineFinal} &nbsp;&bull;&nbsp;
+                    <strong>With Your Changes:</strong> ${scenarioFinal} &nbsp;&bull;&nbsp;
+                    <strong>Difference:</strong> <strong style="color: ${impact >= 0 ? '#059669' : '#dc2626'};">${impact >= 0 ? '+' : '-'}${impactFormatted}</strong>
+                  `;
+                }
+              })
+              .catch(error => console.error('Error simulating scenario:', error));
+            }, 300);
+          }
+
+          extraSavingsSlider.addEventListener('input', updateScenario);
+          expenseReductionSlider.addEventListener('input', updateScenario);
+
+          const aiInsightsForm = document.getElementById('aiInsightsForm');
+          const generateInsightsBtn = document.getElementById('generateInsightsBtn');
+          if (aiInsightsForm && generateInsightsBtn && !aiInsightsForm.dataset.bound) {
+            aiInsightsForm.dataset.bound = 'true';
+            const btnText = document.getElementById('btnText');
+            const btnLoading = document.getElementById('btnLoading');
+
+            aiInsightsForm.addEventListener('submit', function() {
+              btnText.style.display = 'none';
+              btnLoading.style.display = 'inline';
+              generateInsightsBtn.disabled = true;
+              generateInsightsBtn.style.opacity = '0.65';
+
+              const extraSavings = parseFloat(extraSavingsSlider.value);
+              const expenseReduction = parseFloat(expenseReductionSlider.value);
+
+              if (extraSavings > 0 || expenseReduction > 0) {
+                this.querySelectorAll('input[name="extra_monthly_savings"], input[name="expense_reduction_percent"]').forEach(input => input.remove());
+
+                const extraInput = document.createElement('input');
+                extraInput.type = 'hidden';
+                extraInput.name = 'extra_monthly_savings';
+                extraInput.value = extraSavings;
+                this.appendChild(extraInput);
+
+                const expInput = document.createElement('input');
+                expInput.type = 'hidden';
+                expInput.name = 'expense_reduction_percent';
+                expInput.value = expenseReduction;
+                this.appendChild(expInput);
+              }
+            });
+          }
+        }
+      <% end %>
+
+      const forecastBtn = document.querySelector('form[action*="generate_forecast"] button[type="submit"]');
+      if (forecastBtn && !forecastBtn.dataset.bound) {
+        forecastBtn.dataset.bound = 'true';
+        forecastBtn.closest('form').addEventListener('submit', function() {
+          forecastBtn.disabled = true;
+          forecastBtn.style.opacity = '0.65';
+          forecastBtn.textContent = 'Generating...';
+        });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initDashboardCharts);
+    document.addEventListener('turbo:load', initDashboardCharts);
+    if (document.readyState !== 'loading') {
+      initDashboardCharts();
+    }
+  })();
 </script>
 <% end %>

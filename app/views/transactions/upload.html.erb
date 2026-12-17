@@ -1,61 +1,73 @@
-<div style="max-width: 800px; margin: 0 auto;">
-  <h1>Upload Transactions CSV</h1>
-  <p style="color: #666; margin-bottom: 2rem;">
-    Upload a CSV file containing your transaction history. The system will automatically categorize your transactions.
-  </p>
+<% content_for :title, "Upload CSV — FinTrack" %>
 
-  <div style="background: #e7f3ff; padding: 1.5rem; border-radius: 4px; border-left: 4px solid #3498db; margin-bottom: 2rem;">
-    <h3 style="margin-top: 0;">CSV Format Requirements</h3>
-    <p>Your CSV file must include the following columns (in any order):</p>
-    <ul>
-      <li><strong>date</strong> - Transaction date (YYYY-MM-DD format, e.g., 2024-01-15)</li>
-      <li><strong>description</strong> - Transaction description (e.g., "Starbucks Coffee")</li>
-      <li><strong>amount</strong> - Transaction amount (negative for expenses, positive for income)</li>
-      <li><strong>category</strong> - (Optional) Transaction category</li>
-    </ul>
+<div class="ft-form-shell-wide">
+  <%= link_to "← Back to Transactions", transactions_path, class: "ft-back-link" %>
 
-    <h4 style="margin-top: 1.5rem;">Example CSV:</h4>
-    <pre style="background: white; padding: 1rem; border-radius: 4px; overflow-x: auto;">date,description,amount,category
+  <div class="ft-form-card">
+    <h1>Import Transactions from CSV</h1>
+    <p class="ft-page-sub" style="margin-bottom: 1.75rem;">
+      Upload a CSV export from your bank. FinTrack automatically categorizes any rows that don't include a category.
+    </p>
+
+    <%= form_with(url: import_transactions_path, multipart: true, local: true) do |form| %>
+      <div class="ft-dropzone" style="margin-bottom: 1.75rem;">
+        <div class="ft-empty-icon" aria-hidden="true" style="margin-bottom: 0.75rem;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <div>
+          <%= form.file_field :file, accept: ".csv", required: true, style: "display: none;", id: "file-input" %>
+          <label for="file-input" class="ft-btn ft-btn-secondary">
+            Choose CSV File
+          </label>
+        </div>
+        <p id="file-name" class="ft-dropzone-filename">No file selected (max 5 MB)</p>
+
+        <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
+          <%= form.submit "Upload & Import", class: "ft-btn ft-btn-primary" %>
+          <%= link_to "Cancel", transactions_path, class: "ft-btn ft-btn-ghost" %>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="ft-info-card" style="margin-bottom: 0;">
+      <h3>CSV Format Requirements</h3>
+      <p style="margin: 0; font-size: 0.9rem; color: var(--ft-text-secondary);">
+        Include a header row with comma-separated columns in any order:
+      </p>
+      <ul>
+        <li><strong>date</strong> — Transaction date in <code>YYYY-MM-DD</code> format (e.g., <code>2024-01-15</code>)</li>
+        <li><strong>description</strong> — Merchant or memo (e.g., <code>Starbucks Coffee</code>)</li>
+        <li><strong>amount</strong> — Negative for expenses (<code>-45.23</code>), positive for income (<code>3000.00</code>)</li>
+        <li><strong>category</strong> — Optional; leave blank for automatic categorization</li>
+      </ul>
+
+      <pre class="ft-code-block">date,description,amount,category
 2024-01-15,Starbucks Coffee,-5.50,
 2024-01-16,Monthly Salary,3000.00,Income
 2024-01-17,Grocery Store,-45.23,Groceries
 2024-01-18,Uber Ride,-12.00,</pre>
-    <p style="margin-bottom: 0;">
-      <strong>Note:</strong> Leave the category blank to let the system auto-categorize based on the description.
-    </p>
-  </div>
-
-  <%= form_with(url: import_transactions_path, multipart: true, local: true) do |form| %>
-    <div style="background: white; padding: 2rem; border: 2px dashed #ddd; border-radius: 4px; text-align: center;">
-      <div style="margin-bottom: 1.5rem;">
-        <%= form.file_field :file, accept: ".csv", required: true, style: "display: none;", id: "file-input" %>
-        <label for="file-input" style="display: inline-block; background: #3498db; color: white; padding: 1rem 2rem; border-radius: 4px; cursor: pointer;">
-          Choose CSV File
-        </label>
-      </div>
-
-      <p id="file-name" style="color: #666; margin-bottom: 1.5rem;">No file selected</p>
-
-      <%= form.submit "Upload & Import", style: "background: #27ae60; color: white; padding: 1rem 2rem; border: none; border-radius: 4px; font-size: 1rem; cursor: pointer;" %>
-      <%= link_to "Cancel", transactions_path, style: "margin-left: 1rem; color: #666; text-decoration: none;" %>
     </div>
-  <% end %>
-
-  <script>
-    document.getElementById('file-input').addEventListener('change', function(e) {
-      const fileName = e.target.files[0]?.name || 'No file selected';
-      document.getElementById('file-name').textContent = fileName;
-    });
-  </script>
-
-  <div style="margin-top: 2rem; padding: 1rem; background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px;">
-    <strong>Tips:</strong>
-    <ul style="margin: 0.5rem 0 0 0; padding-left: 1.5rem;">
-      <li>You can download transaction history from most banks in CSV format</li>
-      <li>Make sure your CSV uses comma (,) as the delimiter</li>
-      <li>The first row must contain column headers</li>
-      <li>Expenses should be negative numbers (e.g., -50.00)</li>
-      <li>Income should be positive numbers (e.g., 3000.00)</li>
-    </ul>
   </div>
 </div>
+
+<script>
+  (function() {
+    function bindCsvInput() {
+      const input = document.getElementById('file-input');
+      const label = document.getElementById('file-name');
+      if (!input || !label || input.dataset.bound) return;
+      input.dataset.bound = 'true';
+      input.addEventListener('change', function(e) {
+        const fileName = e.target.files[0]?.name;
+        label.textContent = fileName ? 'Selected: ' + fileName : 'No file selected (max 5 MB)';
+      });
+    }
+    document.addEventListener('DOMContentLoaded', bindCsvInput);
+    document.addEventListener('turbo:load', bindCsvInput);
+    if (document.readyState !== 'loading') bindCsvInput();
+  })();
+</script>
